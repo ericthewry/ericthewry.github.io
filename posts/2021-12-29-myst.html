@@ -42,9 +42,8 @@
   
   <h3> How I Got Nerd-Sniped Playing VR Myst over Christmas </h3>
   
-    Posted on December 29, 2021
     
-        by Eric Hayden Campbell, debugging help by Frances Campbell
+        By Eric Hayden Campbell, debugging help by Frances Campbell
     
 </div>
 
@@ -281,6 +280,22 @@ impossible in 5 operations, but (for better or for worse) I believe Z3.</p>
 <p>Z3 outputs</p>
 <pre><code>unsat</code></pre>
 <p>Which lets us conclude that 6 operations are sufficient, which seems sensible, since the search space is small. I could think about this carefully and prove something about this, but I’ll leave that as an exercise for the reader;).</p>
+
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      macros: {
+        // Hoare triple: \triple{P}{c}{Q}
+        triple: ['\\{\\,#1\\,\\}\\;#2\\;\\{\\,#3\\,\\}', 3],
+        // Inference rule: \inferrule{Name}{premises}{conclusion}
+        inferrule: ['\\dfrac{#2}{#3}\\;\\textsf{[#1]}', 3]
+      }
+    }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 
         </div>
 
