@@ -2,6 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 import           Data.Monoid (mappend)
 import           Hakyll
+import           Text.Pandoc.Options
 
 
 --------------------------------------------------------------------------------
@@ -67,7 +68,7 @@ main = hakyll $ do
 
     match "posts/*" $ do
       route $ setExtension "html"
-      compile $ pandocCompiler
+      compile $ mathCompiler
         >>= loadAndApplyTemplate "templates/post.html"    paperCtx
         >>= loadAndApplyTemplate "templates/default.html" paperCtx
         >>= relativizeUrls
@@ -158,6 +159,19 @@ main = hakyll $ do
                 >>= applyAsTemplate indexCtx
                 >>= loadAndApplyTemplate "templates/default.html" indexCtx
                 >>= relativizeUrls
+
+
+--------------------------------------------------------------------------------
+-- Render $...$, $$...$$, \(...\), and \[...\] via MathJax
+mathCompiler :: Compiler (Item String)
+mathCompiler =
+    pandocCompilerWith readerOpts writerOpts
+  where
+    mathExts   = extensionsFromList [Ext_tex_math_dollars, Ext_tex_math_single_backslash]
+    readerOpts = defaultHakyllReaderOptions
+        { readerExtensions = readerExtensions defaultHakyllReaderOptions <> mathExts }
+    writerOpts = defaultHakyllWriterOptions
+        { writerHTMLMathMethod = MathJax "" }
 
 
 --------------------------------------------------------------------------------
