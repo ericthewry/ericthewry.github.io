@@ -5,7 +5,11 @@
   <!-- <p>$descr$</p> -->
   <p>
     $if(pdf)$
+    $if(month)$
     We submitted the <a href=$pdf$>manuscript</a> to $venue$ for $month$.
+    $else$
+    $venue$. You can read the <a href=$pdf$>draft</a> here.
+    $endif$
     $endif$
     $if(draft)$
     You can read our current draft <a href=$draft$>here</a>.

@@ -2,6 +2,6 @@
 title: "Reading Between the Lines: Finding Hidden Lemmas in Formal Proofs"
 authors: "Maxine Xin, Sara Ansari, <b>Eric Hayden Campbell</b>, Isil Dillig"
 venue: "<i>In submission to PLDI '27</i>"
-link: "/"
+pdf: "pdfs/hidden-lemmas-draft.pdf"
 descr: Finds the hidden lemmas that formal proofs rely on but never state explicitly
 ---
