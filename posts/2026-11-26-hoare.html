@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Eric Hayden Campbell - So You Want To Verify Your Program? </title>
+        <link rel="stylesheet" href="../css/default.css" />
+        <style>
+            /* #footer {
+                color: #fff;
+            } */
+            #footer span {
+                display: none;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="header">
+            <div id="logo">
+                <a href="../">EHC</a>
+            </div>
+            <div id="navigation">
+                <!-- <a href="/">Home</a> -->
+                <a href="../news.html">News</a>
+                <!-- <a href="/papers.html">Publications</a>x -->
+                <a href="../posts.html">Blog</a>
+                <a href="../pdfs/cv.pdf">Vita</a>
+                <a href="https://github.com/ericthewry">
+	                <img src="../images/github.png" width="15" height="15" />
+	                </a>
+                <a href="https://www.linkedin.com/in/eric-campbell-ba339490/">
+	                <img src="../images/linkedin.png" width="15" height="15" />
+                </a>
+
+            </div>
+        </div>
+
+        <div id="content">
+	  <div class="info">
+  <h1> So You Want To Verify Your Program? </h1>
+  
+  <h3> An Introduction to Hoare Logic </h3>
+  
+    
+        By Eric Hayden Campbell
+    
+</div>
+
+<p>To my great joy, the boon of agentic programming, aka vibe-coding, has fueled increased interest in the formal verification of programs. This post goes through the basics of verifying a simple program by hand.</p>
+<h2 id="syntax">Syntax</h2>
+First, we need to define what a program is. Simply, a program is going to be constructed from a set of primitives, here just assignment (<span class="math inline"><em>x</em><code>:=</code><em>e</em></span> says “assign the value of <span class="math inline"><em>e</em></span> to <span class="math inline"><em>x</em></span>”) and a dummy do-nothing command we write <span class="math inline"><code>skip</code></span>:
+[
+]
+where, for simplicity, <span class="math inline"><em>e</em></span> is a standard set of arithmetic expressions.
+Our programs also comprise a set of familiar control flow structures: <span class="math inline"><code>if</code></span> and <span class="math inline"><code>while</code></span>:
+[
+<p>]
+An <span class="math inline"><code>if</code></span>-statement, written <span class="math inline"><code>if</code> <em>b</em><code>:</code> <em>c</em><sub>1</sub> <code>else:</code> <em>c</em><sub>2</sub></span> first evaluates the boolean <span class="math inline"><em>b</em></span> to either true (in which case it runs <span class="math inline"><em>c</em><sub>1</sub></span>), or false (in which case it runs <span class="math inline"><em>c</em><sub>2</sub></span>).</p>
+<p>Similarly, a <span class="math inline"><code>while</code></span>-loop, written <span class="math inline"><code>while</code> <em>b</em><code>:</code> <em>c</em></span> runs <span class="math inline"><em>c</em></span> repeatedly, until <span class="math inline"><em>b</em></span> evaluates to false. Of course if <span class="math inline"><em>b</em></span> is false initially, <span class="math inline"><em>c</em></span> is never run.</p>
+Finally, we can combine our programs sequentially and explicitly using semicolon:
+[
+c_1,c_2
+]
+The sequence composition operator, written <span class="math inline"><em>c</em><sub>1</sub><code>;</code> <em>c</em><sub>2</sub></span> first runs <span class="math inline"><em>c</em><sub>1</sub></span> and then <span class="math inline"><em>c</em><sub>2</sub></span>. Typically, we will break composed <span class="math inline"><em>c</em><sub>1</sub></span> and <span class="math inline"><em>c</em><sub>2</sub></span> across lines like
+[
+<p>]
+We will also take trailing semicolons, i.e. the bare command <span class="math inline"><em>c</em><sub>2</sub><code>;</code></span> to be equivalent to <span class="math inline"><em>c</em><sub>2</sub><code>;skip</code></span>. We call these kind of simple surface-level equivalences “syntactic sugar”.</p>
+<p>Notice that this language is quite simple. We’ve omitted pointers, data structures, classes, objects, functions, methods, procedures, etc., all of the constructs we use on a daily basis as programmers. As we’ll see, solving the problems for this simple language provides the basis for reasoning about those more complex structures as well.</p>
+<h2 id="correctness">Correctness</h2>
+<p>Now, to verify the correctness of programs written in this programming language, we first need to define what “correctness” means.</p>
+<p>In the abstract there is no single way to precisely characterize correctness that works for all programs. But let’s give a loose definition of what we might mean.</p>
+<blockquote>
+<p>A program is correct iff it produces <em>correct</em> output for all <em>correct</em> inputs.</p>
+</blockquote>
+This works for a broad class of programs. Let’s look at an example, a program that generates the <span class="math inline"><code>k</code></span>th Fibonacci number:
+[
+<p>]
+We want to prove that this code generates the <span class="math inline"><code>k</code></span>th Fibonacci number, which means proving that at the end of the program, the following closed form formula holds (called Binet’s Formula)
+[
+ =  ]
+We call this the <em>postcondition</em>.</p>
+<p>However, this postcondition doesn’t hold for <em>all</em> values of <span class="math inline"><code>k</code></span>, only when <span class="math inline"><code>k</code> ≥ 0</span>. This is called the <em>precondition</em>.</p>
+<p>So, all told, we want to verify the correctness of a program in the context of its precondition and its postcondition: that is, the program, when run on inputs satisfying the precondition, produces outputs satisfying the postcondition. To do this, we will define a <em>program logic</em>.</p>
+<h2 id="program-logic">Program Logic</h2>
+<p>To understand program logics, we first need a bit of background on logic itself.</p>
+<h4 id="but-first-logic">But First, Logic</h4>
+In 1879, Frege introduced the notion of a <em>formal deduction system</em>, whereby formulas are characterized by “axioms” and “inference rules” rather than purely by their truth functionality. For instance, rather than thinking of implication (<span class="math inline"><em>a</em> → <em>b</em></span>) via the following truth table:
+[
+]
+We can think of it “formally” or “symbolically” as a set of properties that hold over <span class="math inline">→</span>. Here are Frege’s Axioms:
+[
+<p>]
+The turnstile symbol <span class="math inline">⊢</span> means that the proposition to its right is provable, i.e. it is a theorem of the system. Frege also introduces inference rules, which allow us to put assumed propositions on the left of the turnstile. Loosely, <span class="math inline"><em>a</em><sub>1</sub>, …, <em>a</em><sub><em>n</em></sub> ⊢ <em>b</em></span> means if I have (independent) proofs of <span class="math inline"><em>a</em><sub>1</sub></span> through <span class="math inline"><em>a</em><sub><em>n</em></sub></span> I can construct a proof of <span class="math inline"><em>b</em></span>. This notation is a bit noisy, so we stylize vertically, writing the hypotheses <span class="math inline"><em>a</em><sub>1</sub>, …, <em>a</em><sub><em>n</em></sub></span> above an “inference line” and the conclusion <span class="math inline"><em>b</em></span> below it. That is
+[
+
+]
+It’s often convenient to give rules names, and the current fashion is to write these in <span class="math inline">[Name]</span> brackets on the side of the inference line.</p>
+<p>The most famous of the logical inference rules is called <em>modus ponens</em> which says if I have proofs of <span class="math inline"><em>a</em></span>, and of <span class="math inline"><em>a</em> → <em>b</em></span>, then I can derive a proof of <span class="math inline"><em>b</em></span>.
+[
+
+]</p>
+<p>For completeness, Frege’s final rule is substitution, which is just to say that I can replace equivalent propositions with one another:
+[
+
+]
+That is, if I have a proof that a variable <span class="math inline"><em>x</em></span> is equivalent to proposition <span class="math inline"><em>a</em></span>, and of proposition <span class="math inline"><em>b</em></span> which uses <span class="math inline"><em>x</em></span> (possibly <span class="math inline">0</span> times), then we can prove <span class="math inline"><em>b</em>(<em>a</em>)</span>, which is equivalent to <span class="math inline"><em>b</em>(<em>x</em>)</span> with every occurrence of <span class="math inline"><em>x</em></span> replaced with <span class="math inline"><em>a</em></span>.</p>
+<p><strong>Soundness</strong> If <span class="math inline"><em>a</em><sub>1</sub>, …, <em>a</em><sub><em>n</em></sub> ⊢ <em>b</em></span>, then <span class="math inline"><em>b</em></span> is true in every row of the truth table in which <span class="math inline"><em>a</em><sub>1</sub>, …, <em>a</em><sub><em>n</em></sub></span> are all true.</p>
+<p><strong>Completeness</strong> Every fact about truth tables is provable via <span class="math inline">⊢</span>.</p>
+<h5 id="what-about-the-other-logical-operators-land-lor">What about the other logical operators (<span class="math inline">∧</span>, <span class="math inline">∨</span>, …)?</h5>
+It turns out that the other connectives don’t need their own rules, which can be derived from <span class="math inline">→</span> and <span class="math inline">¬</span>. Simply define <span class="math inline"><em>a</em> ∨ <em>b</em></span> to be
+<span class="math inline">¬<em>a</em> → <em>b</em></span>, and then <span class="math inline"><em>a</em> ∧ <em>b</em></span> to be <span class="math inline">¬(¬<em>a</em>∨¬<em>b</em>)</span>. We can gain intuition for these definitions using the following truth table:
+[
+<p>]</p>
+<h4 id="deduction-theorem">Deduction Theorem</h4>
+<p>A central fact about this system, called the <em>deduction theorem</em>, is that <span class="math inline">⊢</span> and <span class="math inline">→</span> are closely connected. That is,
+[
+a_0, a_1, , a_n b
+
+a_1, , a_n a_0 b
+]</p>
+<p>The if direction is easy. Given
+[
+a_1, , a_n a_0 b
+]
+And a goal of deriving <span class="math inline"><em>b</em></span> from <span class="math inline"><em>a</em><sub>0</sub>, <em>a</em><sub>1</sub>, …, <em>a</em><sub><em>n</em></sub></span>, we can use the previous derivation to derive <span class="math inline"><em>a</em><sub>0</sub> → <em>b</em></span>, and then modus ponens gives <span class="math inline"><em>b</em></span>, and hence a derivation
+[
+a_0, a_1, , a_n b
+]</p>
+<p>The only if direction is more complicated. It took over 50 years until Herbrand (1930) and Tarski (1933) proved this fact.</p>
+<h3 id="what-is-a-program-logic">What is a <em>Program</em> Logic?</h3>
+<p>So now we can jump into defining a program logic. The principle is very much the same. We want to derive facts about the preconditions and postconditions of a program based on a series of axioms and inference rules. So what does that mean?</p>
+<p>Let’s start by defining a “judgement” that relates a program to its precondition and postcondition. For a program <span class="math inline"><em>c</em></span>, precondition <span class="math inline"><em>P</em></span> and postcondition <span class="math inline"><em>Q</em></span>, we write
+[
+
+]
+To indicate that <span class="math inline"><em>c</em></span> transforms inputs satisfying <span class="math inline"><em>P</em></span> into outputs satisfying <span class="math inline"><em>Q</em></span>. Formally, we want it to correspond with something like</p>
+<p>If <span class="math inline"><em>σ</em> ⊨ <em>P</em></span> and <span class="math inline">⟨<em>σ</em>, <em>c</em>⟩→<sup>*</sup>⟨<em>σ</em>′, <code>skip</code>⟩</span>, then <span class="math inline"><em>σ</em>′ ⊨ <em>Q</em></span>.</p>
+<p>Here <span class="math inline"><em>σ</em></span> is a <em>store</em>, a map from variables to values; <span class="math inline"><em>σ</em> ⊨ <em>P</em></span> means that <span class="math inline"><em>P</em></span> is true when its variables take their values from <span class="math inline"><em>σ</em></span>; and <span class="math inline">⟨<em>σ</em>, <em>c</em>⟩→<sup>*</sup>⟨<em>σ</em>′, <code>skip</code>⟩</span> means that running <span class="math inline"><em>c</em></span> starting from the store <span class="math inline"><em>σ</em></span> terminates in the store <span class="math inline"><em>σ</em>′</span>. For our Fibonacci program we’ll write:
+[
+
+]
+where <span class="math inline"><code>fib</code></span> is the Fibonacci program above and <span class="math inline">Binet(<code>k</code>)</span> is the right-hand side of Binet’s formula evaluated at <span class="math inline"><code>k</code></span>.</p>
+<p>To do this, we need to define rules for introducing properties of programs, analogous to what we did for logic.</p>
+<p>There are many ways we could structure such a logic, but it’s convenient to define rules for each syntactic variant, starting with an axiom for <span class="math inline"><code>skip</code></span>. Since <span class="math inline"><code>skip</code></span> does nothing, the precondition and postcondition are the same.
+[
+
+]</p>
+<strong>Example.</strong>
+This works for any proposition <span class="math inline"><em>P</em></span>, for instance if <span class="math inline"><em>P</em></span> is <span class="math inline"><code>x</code> = 5</span> or if <span class="math inline"><em>P</em></span> is <span class="math inline"><code>y</code> = 47 ∨ <code>w</code> = <code>x</code></span>:
+[
+<p>]</p>
+<p>Next, let’s think about assignment <span class="math inline"><em>x</em><code>:=</code><em>e</em></span>. Following the semantics,
+we first evaluate <span class="math inline"><em>e</em></span> to some value <span class="math inline"><em>v</em></span> and then update the store <span class="math inline"><em>σ</em></span> to
+<span class="math inline"><em>σ</em>[<em>x</em>↦<em>v</em>]</span>. So, by analogy, it’s tempting to write the Hoare Logic Rule for
+assignment (<span class="math inline"><em>x</em><code>:=</code><em>e</em></span>) as follows:
+[
+
+]
+where <span class="math inline"><em>P</em>[<em>e</em>/<em>x</em>]</span> indicates the formula <span class="math inline"><em>P</em></span> with <span class="math inline"><em>e</em></span> substituted in for <span class="math inline"><em>x</em></span>.
+But this is wrong! Consider the following example:</p>
+<p><strong>Counterexample.</strong> Consider the assignment <span class="math inline"><code>x := 7</code></span>, and let <span class="math inline"><em>P</em></span> be <span class="math inline"><code>x</code> = 5</span>.
+Our incorrect axiom provides the following<br />
+[
+
+]
+which says that if <span class="math inline"><code>x</code> = 5</span> before the assignment, then after the assignment <span class="math inline">5 = 7</span>?
+Which is obviously bogus. After the assignment, <span class="math inline"><code>x</code> = 7</span>.</p>
+<p><strong>Another Counterexample.</strong>
+The problem is worse if <span class="math inline"><em>x</em></span> itself appears in the definition of <span class="math inline"><em>e</em></span>.
+Consider the statement <span class="math inline"><code>x := x + 1</code></span> with the predicate <span class="math inline"><em>P</em></span> set to <span class="math inline"><code>x</code> = 5</span>.
+Then, the postcondition would be <span class="math inline"><code>x</code> + 1 = 5</span>, i.e. <span class="math inline"><code>x</code> = 4</span> which is backwards!
+<span class="math inline"><code>x</code></span> should be equal to <span class="math inline">5 + 1 = 6</span>!</p>
+<p>The problem is that we’re thinking about this <em>backwards</em>. The correct
+rule for assignment is as follows:
+[
+
+]
+Here, we take the postcondition as given and run the substitution on the precondition,
+and now we get what we should. The intuitive idea is that whatever should hold (<span class="math inline"><em>Q</em></span>) of <span class="math inline"><em>x</em></span>
+<em>after</em> the assignment must hold of <span class="math inline"><em>e</em></span> <em>before</em> the assignment.</p>
+<strong>Example.</strong> Consider <span class="math inline"><code>x := x + 1</code></span>. Let <span class="math inline"><em>Q</em></span> be <span class="math inline"><code>x</code> = 48</span>. Now we have
+[
+<p>]
+which is exactly correct.</p>
+<p>Now we can think about our composition operations.</p>
+<p>Sequential composition <span class="math inline"><em>c</em><sub>1</sub><code>;</code> <em>c</em><sub>2</sub></span> is our first inference rule.
+It produces a proof about the composition <span class="math inline"><em>c</em><sub>1</sub><code>;</code> <em>c</em><sub>2</sub></span> from
+smaller proofs about <span class="math inline"><em>c</em><sub>1</sub></span> and <span class="math inline"><em>c</em><sub>2</sub></span> respectively.
+We write this using an <em>inference rule</em> as follows:
+[
+
+{ }
+{}
+]
+That is, if I have a proof that <span class="math inline"><em>c</em><sub>1</sub></span> takes inputs
+satisfying <span class="math inline"><em>P</em></span> to outputs satisfying <span class="math inline"><em>R</em></span>, and <span class="math inline"><em>c</em><sub>2</sub></span> takes
+inputs satisfying <span class="math inline"><em>R</em></span> and transforms them into
+outputs satisfying <span class="math inline"><em>Q</em></span>, then <span class="math inline"><em>c</em><sub>1</sub><code>;</code> <em>c</em><sub>2</sub></span> takes inputs satisfying
+<span class="math inline"><em>P</em></span> to outputs satisfying <span class="math inline"><em>Q</em></span>.</p>
+<strong>Example</strong>. As an example, consider a pair of assignments
+<span class="math inline"><code>x := x + 1</code></span> and <span class="math inline"><code>y := x</code></span>. Let precondition <span class="math inline"><em>P</em></span> be <span class="math inline"><code>x</code> + 1 &gt; 0</span> and let postcondition <span class="math inline"><em>Q</em></span> be <span class="math inline"><code>y</code> &gt; 0</span>.
+Then we can prove the following using the assignment rule
+[
+<p>]
+And we can combine these two using the sequence rule to get the following:
+[
+
+]</p>
+Next, we have conditionals, which require the postcondition to hold after both branches,
+so the rule has one premise for each branch.
+[
+
+{
+<p>}
+{}
+]</p>
+<strong>Example.</strong> Consider the following example
+[
+]
+If the postcondition is that <span class="math inline"><code>y</code> &gt; 0</span>, and the precondition is <span class="math inline"><code>x</code> &gt; 0</span>
+then we need to do the following proofs
+[
+]
+Notice that while these seem like they should work immediately,
+by the strict logical form, they do not. If we supply <span class="math inline"><code>y</code> &gt; 0</span> as the postcondition,
+the assignment rule only lets us prove the following
+[
+<p>]
+And we have no rule that lets us add the extra conjuncts <span class="math inline"><em>b</em></span> and <span class="math inline">¬<em>b</em></span> to the preconditions. To do so we will actually need to
+add an additional rule for reasoning using standard logic, typically called
+“subsumption” (or the “rule of consequence”):
+[
+
+{P’ P  Q Q’}
+{}
+]
+Now, let’s examine each of our proof goals case by case.</p>
+To prove <span class="math inline">$\vdash \triple{\texttt{x} \leq 0 \land \texttt{x} &gt; 0}{\texttt{y := x}}{\texttt{y} &gt; 0}$</span>, notice first that <span class="math inline"><code>x</code> ≤ 0</span> and <span class="math inline"><code>x</code> &gt; 0</span> are contradictory.
+So, using the axiom <em>ex falso quodlibet</em> (from falsehood, anything), the precondition
+implies anything we like, in particular the precondition <span class="math inline"><code>x</code> &gt; 0</span> that the assignment
+rule gives us for <span class="math inline"><code>y := x</code></span>. For completeness, we rely on the following facts
+[
+<p>]
+to conclude the following by subsumption
+[
+
+]</p>
+Now for the other goal, <span class="math inline">$\vdash \triple{\neg(\texttt{x} \leq 0) \land \texttt{x} &gt; 0}{\texttt{y := x + 1}}{\texttt{y} &gt; 0}$</span>.
+We rely on the following facts
+[
+<p>]
+Then we use the subsumption rule to get the following
+[
+
+]</p>
+Now we can use our proofs about each branch to prove something about the whole if-statement.
+[
+
+<p>]</p>
+Now, the hard part: while loops. Consider the following program that adds <span class="math inline"><code>a</code></span> to <span class="math inline"><code>b</code></span> by
+copying them into <span class="math inline"><code>x</code></span> and <span class="math inline"><code>y</code></span>, and then incrementing <span class="math inline"><code>y</code></span> while decrementing <span class="math inline"><code>x</code></span> until it reaches <span class="math inline">0</span>
+[
+]
+If we want to prove this correct, we want to prove something like the following Hoare triple:
+[
+
+]
+So how are we going to approach this? One way would be to treat the while loop like an
+if-statement, and require the postcondition to hold when <span class="math inline"><em>b</em></span> is false and after the loop body runs.
+[
+ 
+]
+But this completely ignores the looping structure. Knowing that <span class="math inline"><em>Q</em></span> holds after one run of
+<span class="math inline"><em>b</em><em>o</em><em>d</em><em>y</em></span> tells us nothing about whether the <em>next</em> run of <span class="math inline"><em>b</em><em>o</em><em>d</em><em>y</em></span> starts in a state satisfying <span class="math inline"><em>P</em></span>.
+What we need is a property that is preserved by every iteration of the loop. To be precise about this, we need a <em>loop invariant</em>, an additional predicate <span class="math inline"><em>R</em></span> analogous to an
+“inductive hypothesis” in proofs by induction.
+[
+
+{
+<p>}
+{}
+]
+These conditions capture the following, called the “four loopy questions” by David Gries:</p>
+<ol type="1">
+<li>Does it start right? <span class="math inline"> ⊨ <em>P</em> ⇒ <em>R</em></span></li>
+<li>Does it end right? <span class="math inline"> ⊨ ¬<em>b</em> ∧ <em>R</em> ⇒ <em>Q</em></span></li>
+<li>Is <span class="math inline"><em>R</em></span> maintained by the body of the loop? <span class="math inline">$\vdash \triple{b \land R}{\mathit{body}}{R}$</span></li>
+<li>Does it make progress? [see below!]</li>
+</ol>
+So let’s return to our example:
+[
+
+]
+What should the loop invariant be? To help us, we can first dispatch the two assignments
+<span class="math inline"><code>x := a; y := b</code></span> using the assignment, sequence, and subsumption rules, which leaves the following Hoare triple:
+[
+
+<p>]
+By the rule for while loops, we now have to construct a predicate <span class="math inline">?<em>R</em></span> that satisfies the following:</p>
+<ol type="1">
+<li><span class="math inline"> ⊨ <code>x</code> = <code>a</code> ∧ <code>a</code> ≥ 0 ∧ <code>y</code> = <code>b</code> ∧ <code>b</code> ≥ 0 ⇒ ?<em>R</em></span></li>
+<li><span class="math inline"> ⊨ ¬(<code>x</code>&gt;0) ∧ ?<em>R</em> ⇒ <code>y</code> = <code>a</code> + <code>b</code></span></li>
+<li><span class="math inline">$\vdash \triple{\texttt{x} &gt; 0 \land {?R}}{\texttt{y := y + 1; x := x - 1}}{?R}$</span></li>
+</ol>
+<p>It suffices to let <span class="math inline">?<em>R</em></span> be <span class="math inline"><code>x</code> ≥ 0 ∧ <code>a</code> + <code>b</code> = <code>x</code> + <code>y</code></span>. Now, we can prove our three conditions.
+The first two are simple algebra.</p>
+<ol type="1">
+<li>Since <span class="math inline"><code>x</code> = <code>a</code> ∧ <code>y</code> = <code>b</code> ⇒ <code>a</code> + <code>b</code> = <code>x</code> + <code>y</code></span>, and <span class="math inline"><code>x</code> = <code>a</code> ∧ <code>a</code> ≥ 0 ⇒ <code>x</code> ≥ 0</span>, conclude
+[
+ =     =       +  =  + 
+]</li>
+<li>Since <span class="math inline"> ⊨ ¬(<code>x</code>&gt;0) ∧ <code>x</code> ≥ 0 ⇒ <code>x</code> = 0</span>, then <span class="math inline"> ⊨ <code>x</code> = 0 ⇒ <code>a</code> + <code>b</code> = <code>x</code> + <code>y</code> = 0 + <code>y</code> = <code>y</code></span>. Conclude
+[
+( &gt; 0)    +  =  +   =  + 
+]</li>
+</ol>
+<p>The third step is harder. It is the proof that <span class="math inline">?<em>R</em></span> is <em>invariant</em>.</p>
+<ol start="3" type="1">
+<li>We deduce the following two proofs from the assignment axiom:
+[
+]
+and then using sequence and subsumption via the following fact (which uses the loop guard <span class="math inline"><code>x</code> &gt; 0</span> to get <span class="math inline"><code>x</code> − 1 ≥ 0</span>):
+[
+
+]
+we can conclude that our choice of <span class="math inline">?<em>R</em></span> is invariant
+[
+
+]
+Putting these three facts together with the while rule, and then with our proof about <span class="math inline"><code>x := a; y := b</code></span>, we’re done! These are the standard rules for Hoare logic.</li>
+</ol>
+<p>So how do we know that our rules are correct? We need to prove
+them <em>sound</em>. Soundness here means that every deduction we make
+in this logic is true of the semantics.</p>
+<p><strong>Soundness</strong> If <span class="math inline">$\vdash \triple{P}{c}{Q}$</span>, <span class="math inline"><em>σ</em> ⊨ <em>P</em></span>, and <span class="math inline">⟨<em>σ</em>, <em>c</em>⟩→<sup>*</sup>⟨<em>σ</em>′, <code>skip</code>⟩</span>, then
+<span class="math inline"><em>σ</em>′ ⊨ <em>Q</em></span>.</p>
+<p>We might also be interested in “completeness” i.e. are there things that are true
+that we cannot prove? The answer, due to Cook (1978), is “no,” with a caveat: Hoare logic is
+<em>relatively</em> complete. It assumes that we can prove every true <span class="math inline">⊨</span> fact needed by the
+subsumption and while rules, and that our language of assertions is expressive enough to write down the invariants we need.</p>
+<p><strong>Completeness</strong> If, for every <span class="math inline"><em>σ</em>, <em>σ</em>′</span> such that
+<span class="math inline"><em>σ</em> ⊨ <em>P</em></span> and
+<span class="math inline">⟨<em>σ</em>, <em>c</em>⟩→<sup>*</sup>⟨<em>σ</em>′, <code>skip</code>⟩</span>, we have
+<span class="math inline"><em>σ</em>′ ⊨ <em>Q</em></span>, then <span class="math inline">$\vdash \triple{P}{c}{Q}$</span>.</p>
+<h4 id="what-about-termination">What About Termination?</h4>
+<p>Notice that in the preceding theorems, the termination of the program <span class="math inline"><em>c</em></span> is always assumed.
+The above Hoare logic is inherently “partial”, that is, if the program terminates, it will satisfy the
+postcondition.</p>
+If we want to prove termination, how do we do this? This is Gries’ fourth loopy question: does the loop make progress? We can use something called “total correctness logic” which
+refines the while rule with some additional structure. We require something called a <em>rank</em> function <span class="math inline"><em>ρ</em></span> that is never negative and must decrease on every loop iteration (this is analogous to “strong induction” in mathematics). Here <span class="math inline"><em>k</em></span> is a fresh logical variable that records the value of <span class="math inline"><em>ρ</em></span> before the iteration:
+[
+
+{
+}
+{}
+]
+In our example, we let <span class="math inline"><em>ρ</em> = <code>x</code></span>, which we can see always decreases in the loop body, and is never negative because <span class="math inline"> ⊨ <code>x</code> ≥ 0 ∧ <code>a</code> + <code>b</code> = <code>x</code> + <code>y</code> ⇒ <code>x</code> ≥ 0</span>
+[
+<p>]
+The proof is similar to the earlier proof, using assignment, sequence and subsumption.</p>
+
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      macros: {
+        // Hoare triple: \triple{P}{c}{Q}
+        triple: ['\\{\\,#1\\,\\}\\;#2\\;\\{\\,#3\\,\\}', 3],
+        // Inference rule: \inferrule{Name}{premises}{conclusion}
+        inferrule: ['\\dfrac{#2}{#3}\\;\\textsf{[#1]}', 3]
+      }
+    }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+
+        </div>
+
+        <div id="footer">
+            <span>There's a man in a smiling bag</span>
+            <span>The owls are not what they seem.</span>
+            <span>Without chemicals, he points</span>
+            <span>The horse is the whites of the eyes.</span>
+            <span>I thought... when I woke up... I thought sleep would do it.</span>
+            <span>Damn fine cup of coffee</span>
+            <span>Fellas, don't drink that coffee! You'd never guess, but there was a fish in the percolator!</span>
+            <span>The hardest thing in this world is to live in it. Be brave. Live.</span>
+            <span>Don't speak latin in front of the books</span>
+            <span>That'll put marzipan in your pie plate, bingo!</span>
+            <span>We have done the impossible, and that makes us mighty</span>
+            <span>How can we be sure, unless we question it?</span>
+            <span>
+                Through the darkness of future past,<br />
+                The magician longs to see.<br />
+                One chants out between two worlds...<br />
+                Fire, walk with me  
+            </span>
+            <span>I was a coward, I went to war</span>
+            <span>Life can only be understood backwards; but it must be lived forwards</span>
+            <span>The whole world is a series of miracles, but we're so used to them, we call them ordinary things</span>
+            <span>The ability to observe without evaluating is the highest from of intelligence</span>
+            <span>To love well is the task in all meaningful relationships, not just romantic bonds</span>
+            <span>Honesty and openness is always the foundation of insightful dialogue</span>
+            <span>Ultimately, cynicism is the great mask of the disappointed and betrayed heart</span>
+        </div>
+        <script>
+            (function () {
+                var footer = document.getElementById("footer");
+                if (!footer) return;
+                var quotes = footer.querySelectorAll("span");
+                if (!quotes.length) return;
+                for (var i = 0; i < quotes.length; i++) {
+                    quotes[i].style.display = "none";
+                }
+                var randomIndex = Math.floor(Math.random() * quotes.length);
+                quotes[randomIndex].style.display = "inline";
+            })();
+        </script>
+        <script>
+            (function () {
+                var offset = 14;
+                // Size each popup like a 3x5 index card standing upright:
+                // keep the text area fixed and solve for width = 3/5 height.
+                function shape(popup) {
+                    if (popup.dataset.shaped) return;
+                    var w = 240;
+                    for (var k = 0; k < 4; k++) {
+                        popup.style.width = w + "px";
+                        w = Math.round(Math.sqrt(0.6 * popup.offsetWidth * popup.offsetHeight));
+                    }
+                    // ...then widen (25% twice) so lines aren't so cramped.
+                    popup.style.width = Math.round(1.25 * 1.25 * w) + "px";
+                    popup.dataset.shaped = "1";
+                }
+                function place(popup, x, y) {
+                    shape(popup);
+                    var w = popup.offsetWidth, h = popup.offsetHeight;
+                    var left = x + offset, top = y + offset;
+                    if (left + w > window.innerWidth - 8) left = Math.max(8, x - offset - w);
+                    if (top + h > window.innerHeight - 8) top = Math.max(8, y - offset - h);
+                    popup.style.left = left + "px";
+                    popup.style.top = top + "px";
+                }
+                var cells = document.querySelectorAll("td.pub");
+                for (var i = 0; i < cells.length; i++) {
+                    (function (cell) {
+                        var popup = cell.querySelector(".pub-popup");
+                        var link = cell.querySelector(".pub-title a");
+                        if (!popup || !link) return;
+                        function show() { popup.classList.add("open"); }
+                        function hide() { popup.classList.remove("open"); }
+                        link.addEventListener("mouseenter", show);
+                        link.addEventListener("mouseleave", hide);
+                        link.addEventListener("mousemove", function (e) {
+                            place(popup, e.clientX, e.clientY);
+                        });
+                        link.addEventListener("focus", function () {
+                            show();
+                            var r = link.getBoundingClientRect();
+                            place(popup, r.left, r.bottom);
+                        });
+                        link.addEventListener("blur", hide);
+                    })(cells[i]);
+                }
+            })();
+        </script>
+    </body>
+</html>
