@@ -20,6 +20,18 @@ main = hakyll $ do
         route   idRoute
         compile copyFileCompiler
 
+    -- browser games: each game lives in games/<name>/. Its entry page
+    -- games/<name>/index.html is served at /games/<name>.html, and every other
+    -- file (scripts, sprites, ...) is copied as-is under /games/<name>/, so the
+    -- entry page must reference them as "<name>/game.js" etc.
+    match "games/*/index.html" $ do
+        route   $ gsubRoute "/index\\.html$" (const ".html")
+        compile copyFileCompiler
+
+    match ("games/**" .&&. complement "games/*/index.html") $ do
+        route   idRoute
+        compile copyFileCompiler
+
     match "css/*" $ do
         route   idRoute
         compile compressCssCompiler
