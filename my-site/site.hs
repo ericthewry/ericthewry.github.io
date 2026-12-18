@@ -12,6 +12,10 @@ main = hakyll $ do
         route   idRoute
         compile copyFileCompiler
 
+    match ("favicon.svg" .||. "favicon.ico" .||. "apple-touch-icon.png") $ do
+        route   idRoute
+        compile copyFileCompiler
+
     match "fonts/**" $ do
         route   idRoute
         compile copyFileCompiler
