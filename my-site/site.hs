@@ -12,7 +12,7 @@ main = hakyll $ do
         route   idRoute
         compile copyFileCompiler
 
-    match ("favicon.svg" .||. "favicon.ico" .||. "apple-touch-icon.png") $ do
+    match ("favicon.svg" .||. "favicon.ico" .||. "apple-touch-icon.png" .||. "robots.txt") $ do
         route   idRoute
         compile copyFileCompiler
 
