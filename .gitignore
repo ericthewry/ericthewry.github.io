@@ -11,3 +11,4 @@ _site/
 *.fls
 my-site/resume.pdf
 my-site/cv.pdf
+.claude/

@@ -20,6 +20,9 @@ git checkout develop
 
 # Build new files
 cd ./my-site
+# Recompile the site generator first: `stack exec` alone runs the last-built
+# binary, so changes to site.hs (e.g. new copy rules) would be ignored.
+stack build
 stack exec site clean
 stack exec site build
 # xelatex ./_site/resume.tex
@@ -36,7 +39,10 @@ git checkout -b master --track origin/master
 cp -a my-site/_site/. .
 
 # Commit
+# Never publish .claude/ (Claude Code worktrees live there as nested git
+# repos; committing one as a gitlink breaks the GitHub Pages checkout).
 git add -A
+git rm -r -q -f --cached --ignore-unmatch .claude
 git commit -m "Publish."
 
 # Push
