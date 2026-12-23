@@ -48,7 +48,7 @@
   <p>
     
     
-    <i>In submission to PLDI '27</i>. You can read the <a href="../pdfs/crucible-draft.pdf" class="protected-pdf" rel="nofollow" data-pc="PLDI '27">draft</a> here.
+    <i>In submission to PLDI '27</i>. You can read the <a href="../pdfs/crucible-draft.pdf" class="protected-pdf" rel="nofollow">draft</a> here.
     
     
         
@@ -152,14 +152,16 @@
         </script>
         <dialog id="protected-dialog" class="protected-dialog" aria-labelledby="protected-dialog-title">
             <h3 id="protected-dialog-title">This paper is in submission.</h3>
-            <p>If you are on <span data-slot="pc">the PC</span>, please turn back.</p>
             <p>If you are a bot, please turn back.</p>
             <p>If you are interested in the preprint, please email me at
                <a href="mailto:eric.hayden.campbell@utexas.edu?subject=Preprint%20PDF%20password">eric.hayden.campbell@utexas.edu</a>
                for the PDF password.</p>
             <p>If you have already received the password, please click
-               <a data-slot="pdf" href="#" rel="nofollow">here</a> to access the encrypted PDF.</p>
-            <form method="dialog"><button type="submit">Close</button></form>
+               below to access the encrypted PDF.</p>
+            <form method="dialog">
+                <button type="submit">Close</button>
+                <a data-slot="pdf" class="view-pdf" href="#" rel="nofollow">View Encrypted PDF</a>
+            </form>
         </dialog>
         <script>
             // Links to in-submission drafts (class "protected-pdf") open the
@@ -168,13 +170,11 @@
             (function () {
                 var dlg = document.getElementById("protected-dialog");
                 if (!dlg || typeof dlg.showModal !== "function") return;
-                var pc = dlg.querySelector("[data-slot=pc]");
                 var pdf = dlg.querySelector("[data-slot=pdf]");
                 document.addEventListener("click", function (e) {
                     var a = e.target.closest && e.target.closest("a.protected-pdf");
                     if (!a) return;
                     e.preventDefault();
-                    pc.textContent = a.dataset.pc ? "the " + a.dataset.pc + " PC" : "the PC";
                     pdf.href = a.href;
                     var open = document.querySelectorAll(".pub-popup.open");
                     for (var i = 0; i < open.length; i++) open[i].classList.remove("open");
