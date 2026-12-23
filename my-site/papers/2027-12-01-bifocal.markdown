@@ -4,6 +4,5 @@ authors: "<b>Eric Hayden Campbell</b>, Mark Barbone, Eva Veciana, Neelu Kalani, 
 venue: "<i>In submission to PLDI '27</i>"
 pdf: "/pdfs/refractional-draft.pdf"
 protected: true
-pc: "PLDI '27"
 descr: Bifocal synchronizes two changing configurations with a lens and proves that the programs they configure agree
 ---
