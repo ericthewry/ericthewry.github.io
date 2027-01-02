@@ -17,7 +17,7 @@ To kick things off, you will need to install _Processing_ and download
 the starter code.
 
 Please open Firefox.  Chrome will not work. Visit this page:
-[ericthewry.github.io/careerex.html](ericthewry.github.io/careerex.html). Click
+[ericthewry.github.io/careerex.html](https://ericthewry.github.io/careerex.html). Click
 [here](https://drive.google.com/file/d/1PqCkpgFG7JBEAvMdK0Ak4iCzwITRpwtu/view?usp=sharing)
 to download both the _Processing_ and the lab code. Press as many
 download buttons as you need to start the download. Once the download
@@ -81,8 +81,8 @@ In the simulation pane, you can turn a normal `Router` into an
 `EvilRouter` by double clicking it. To target another `Router`, click
 first on the `EvilRouter` and then the `Router` that you wish to attack.
 
-The `EvilRouter` has five commands that you can change. For now, you will only
-define the `EvilDoEveryStep` command, which is executed by `EvilRouters`
+The `EvilRouter` has four commands that you can change. For now, you will only
+define the `evilDoEveryStep` command, which is executed by `EvilRouters`
 whenever the simulation moves forward a single step.
 
 ```
@@ -94,7 +94,7 @@ whenever the simulation moves forward a single step.
 The `target` is the `Router` that the current `EvilRouter` should attack.
 
 > _Exercise 2a._ Write code between the curly braces of the
-> `EvilDoEveryStep` command to tell an `EvilRouter` how to attack a
+> `evilDoEveryStep` command to tell an `EvilRouter` how to attack a
 > `Router`. Then run the program, create an `EvilRouter`, select a `target`
 > and make sure that the `target` fails.
 
@@ -124,9 +124,7 @@ boolean blockSender(Router sender) {
 }
 ```
 
-This definition will never block packets (If you are not sure why, discuss with neighbor or call over an instructor for help).
-
-> _Exercise 3a. Fill in the BlockSender method so that your DoS Attacks from Task 2 are ineffective_
+This definition will never block packets (If you are not sure why, discuss with a neighbor or call over an instructor for help).
 
 You will find the following methods useful in crafting your solution:
 

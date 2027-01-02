@@ -1,7 +1,7 @@
 
 # Why is my Github handle `ericthewry`?
 
-I wanted to make my handle intimiate the literal meaning of my full
+I wanted to make my handle intimate the literal meaning of my full
 name: _Eric Hayden Campbell_.
 
 + Eric -- *everlasting/honored ruler* 
@@ -21,4 +21,4 @@ means, and why I chose something so absurd. Someone once asked me what
 "Eric ther wee" meant...
 
 In hindsight, I probably should have just gone with something like
-`ehc` or `ecamp` or `ehcampbell`. Ah well..
+`ehc` or `ecamp` or `ehcampbell`. Ah well...

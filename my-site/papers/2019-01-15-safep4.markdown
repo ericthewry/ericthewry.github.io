@@ -13,7 +13,7 @@ The P4 programming language offers high-level, declarative
 abstractions that bring the flexibility of software to the domain of
 networking. Unfortunately, the main abstraction used to represent
 packet data in P4—header types—lacks basic safety guarantees. Over the
-last few years, expe- rience with an increasing number of P4 programs
+last few years, experience with an increasing number of P4 programs
 has shown the risks of the unsafe approach, which often leads to
 subtle software bugs.
 

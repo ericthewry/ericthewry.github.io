@@ -51,7 +51,7 @@ installed on each switch.
 
 All of the papers discuss an on-line algorithm, that is, routing
 decisions are processed as the sequence `σ` of requests (e.g. `GET` or
-`PUT`) are issued. To theoretically bound evaluate the performance of
+`PUT`) are issued. To theoretically bound and evaluate the performance of
 these algorithms, they compare their result against the optimal
 offline algorithm, which can view all requests in advance, and derive
 a routing scheme with *total* information. Räcke explained the O(`log
@@ -66,11 +66,11 @@ that route selection could be done semi-dynamically, providing
 near-optimal traffic engineering performance. He explained that the
 congestion, latency, and throughput for the online SMORE routing
 scheme was either equal to the offline optimal performance or within
-5-15 of optimal. He also showed consistently better performance than
+5-15% of optimal. He also showed consistently better performance than
 pure oblivious routing schemes and many other well-known routing
 schemes (such as FCC).
 
-This is bonkers! -- but not entirely unsurprising in computer
+This is bonkers! -- but not entirely surprising in computer
 science. By focusing on the average case, Kumar was able to develop an
 extensive framework that, in practice, outperformed the theoretical
 state-of-the-art. This tension in Computer Science is common --
