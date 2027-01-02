@@ -115,8 +115,8 @@ loops work in a future post.</em></p>
 more algebraic presentation of the same language.</p>
 <h2 id="gcl-with-an-algebraic-flavor">GCL with an Algebraic Flavor</h2>
 <p>A more algebraic presentation of GCL breaks down the guarded command operation
-into two operations, the assume b operator, and the binary nondeterministic
-choice operator <code>c1 [] c2</code> and the assume b operator. Here’s how they work:</p>
+into two operations: the <code>assume b</code> operator and the binary nondeterministic
+choice operator <code>c1 [] c2</code>. Here’s how they work:</p>
 <p>The choice operator <code>c1 [] c2</code> uses demonic nondeterminism to choose between
 terminating executions in <code>c1</code> and <code>c2</code>. The demonic modifier here describes the
 behavior of choice with respect to assert statements. It’s a kind of worst-case
@@ -154,8 +154,9 @@ implementing guarded commands as follows:</p>
 <p>Aside. I’ve found both the guarded command presentation and the GCL
 presentation to be ergonomic in different settings. For instance, guards were
 convenient in modeling concrete tables in Avenir, but I’ve found choice to be
-more ergonomic in doing path splitting. Predicate Transformer Semantics</p>
+more ergonomic in doing path splitting.</p>
 </blockquote>
+<h2 id="predicate-transformer-semantics">Predicate Transformer Semantics</h2>
 <p>As I mentioned earlier, the reason we want to use GCL is to perform logical analyses of programs. We can compile a GCL program into first order logic using something called predicate transformers, which are two ways of giving formal semantics to GCL programs. They are called the weakest precondition and strongest postcondition semantics. Here we’ll only talk about the weakest precondition, and an efficient variant of the strongest postcondition formalized by Cormac Flanagan &amp; Jonathan Saxe in 2001.</p>
 <h2 id="the-weakest-precondition">The Weakest Precondition</h2>
 <p>The weakest precondition P is defined with respect to GCL command c and a
@@ -196,7 +197,7 @@ could have been anything, so we need to eliminate all facts about <code>x</code>
 replacing it with an equivalent expression <code>e</code>.</p>
 <p>The next case is for assertions, and is straightforward.</p>
 <pre><code>wlp(assert b, Q) = b &amp;&amp; Q</code></pre>
-<p>Asserting a condition <code>b</code> means that we must prove its truth at that point to avoid errors—it must be conjoined to postcondition.</p>
+<p>Asserting a condition <code>b</code> means that we must prove its truth at that point to avoid errors—it must be conjoined to the postcondition.</p>
 <p>The case for assumption is a bit tricky semantically, but easy from a terminology perspective. Assumptions and implications have a tight connection in proof theory, so why not also in program verification?</p>
 <pre><code>wlp (assume b, Q) = b =&gt; Q</code></pre>
 <p>The reason for this is a bit subtle and again relies on the liberality of our
@@ -262,7 +263,7 @@ that for all input states, the output state has <code>x ↦ 1</code>.</p>
             <span>Damn fine cup of coffee</span>
             <span>Fellas, don't drink that coffee! You'd never guess, but there was a fish in the percolator!</span>
             <span>The hardest thing in this world is to live in it. Be brave. Live.</span>
-            <span>Don't speak latin in front of the books</span>
+            <span>Don't speak Latin in front of the books</span>
             <span>That'll put marzipan in your pie plate, bingo!</span>
             <span>We have done the impossible, and that makes us mighty</span>
             <span>How can we be sure, unless we question it?</span>
@@ -275,7 +276,7 @@ that for all input states, the output state has <code>x ↦ 1</code>.</p>
             <span>I was a coward, I went to war</span>
             <span>Life can only be understood backwards; but it must be lived forwards</span>
             <span>The whole world is a series of miracles, but we're so used to them, we call them ordinary things</span>
-            <span>The ability to observe without evaluating is the highest from of intelligence</span>
+            <span>The ability to observe without evaluating is the highest form of intelligence</span>
             <span>To love well is the task in all meaningful relationships, not just romantic bonds</span>
             <span>Honesty and openness is always the foundation of insightful dialogue</span>
             <span>Ultimately, cynicism is the great mask of the disappointed and betrayed heart</span>

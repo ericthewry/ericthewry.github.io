@@ -60,14 +60,14 @@ solution.</p>
 <p><em>Warning: Minor Spoilers for Myst</em></p>
 </blockquote>
 <p>One of the early puzzles in Myst is to rotate a set of 3 vertically-stacked
-gears to a desired using a pair of levers. Once you find the desired combination
+gears to a desired configuration using a pair of levers. Once you find the desired combination
 from the environment (it’s 2-2-1), the trick is to pull the two levers to move
 the three gears into that position. The catch is that the left lever moves the
 top two gears up one and the right lever moves the bottom two gears up one.
 Holding either lever down causes the middle gear to move after the original
 simultaneous rotation.</p>
 <p>So, being the nerd I am, this seemed like a fun cheesy SMT problem. So, I spent
-the rest of the evening not paying attenion to the game and hacking together an
+the rest of the evening not paying attention to the game and hacking together an
 SMTLIB implementation, much to the chagrin of my family. My Dad (who was in the
 Index) solved the actual problem in only a few minutes, but I wanted to flex my
 Z3 muscles.</p>
@@ -77,7 +77,7 @@ values <code>one</code>, <code>two</code>, or <code>three</code> as below:</p>
 <pre><code>(declare-datatype ((Gear 0))
   (( (one) (two) (three) )))</code></pre>
 <p>Then the user can take one of three <code>Action</code>s, pull the right lever
-(<code>PullRight</code>), pull the left lever (<code>PullLeft</code>), or <code>Hold</code> the previouly pulled
+(<code>PullRight</code>), pull the left lever (<code>PullLeft</code>), or <code>Hold</code> the previously pulled
 lever down. I added a <code>Noop</code> action to give the solver a bit more freedom in
 finding solutions.</p>
 <pre><code>(declare-datatype ((Action 0)) 
@@ -88,7 +88,7 @@ finding solutions.</p>
 <h3 id="the-semantic-operations">The Semantic Operations</h3>
 <p>With the datatypes in hand, I wrote down the functions that perform the
 specific actions. First I defined a helper function <code>shift</code> that shifts the gear
-using plus-1-mod-3 arithemetic:</p>
+using plus-1-mod-3 arithmetic:</p>
 <pre><code>(declare-fun shift ((g Gear)) Gear
   (if (= one g) two
       (if (= two g) three one)))</code></pre>
@@ -114,24 +114,24 @@ lever is defined similarly, <code>shift</code>ing only the middle one.</p>
    (bot g)))</code></pre>
 <h3 id="the-transition-system">The Transition System</h3>
 <p>Now, in order to turn this into a synthesis problem, where the solver decides
-what actions to execute, we need interpret the <code>Action</code> datatype. There are a
+what actions to execute, we need to interpret the <code>Action</code> datatype. There are a
 few ways to do this, <code>define</code>-ing the function, <code>declare</code>-ing it, or
-<code>declare</code>-ing it as a relation and <code>assert</code>-ing the funcitonal constraint. My
+<code>declare</code>-ing it as a relation and <code>assert</code>-ing the functional constraint. My
 first attempt was to just <code>define</code> it, but this triggered a known bug relating
 to inverted argument order in computing the model.</p>
-<p>Instead, I had to declare the interpetation function, called <code>action</code>, and
+<p>Instead, I had to declare the interpretation function, called <code>action</code>, and
 specify it. For the cleanliness of specifying the transition system, I wrote it
 as a relation with a functional assertion.</p>
 <p>So we define <code>action</code> to be a relation with the following type:</p>
 <pre><code>(declare-fun action (Action Gears Gears) Bool)</code></pre>
 <p>Here, the <code>Action</code> argument is the action being interpreted, the first gear <code>g</code> is the input, and the second is the output.</p>
-<p>I enforced the requisite functional constraint in the standard way. It says that for any action <code>a</code> and gear-triple <code>gin</code>, if <code>(action a gin gout1)</code> and <code>(action a gin gout2)</code> hold for gear triples <code>gout1</code> and <code>gout2</code> the it must be that <code>gout1</code> and <code>gout2</code> are equivalent.`</p>
+<p>I enforced the requisite functional constraint in the standard way. It says that for any action <code>a</code> and gear-triple <code>gin</code>, if <code>(action a gin gout1)</code> and <code>(action a gin gout2)</code> hold for gear triples <code>gout1</code> and <code>gout2</code> then it must be that <code>gout1</code> and <code>gout2</code> are equivalent.</p>
 <pre><code>(assert (forall ((a Action) (gin Gears) 
                  (gout1 Gears) (gout2 Gears)) 
                   (=&gt; (action a gin gout1) 
                       (action a gin gout2) 
                       (= gout1 gout2))))</code></pre>
-<p>Now, we can write the specification. of <code>action</code>, which is just that if the action is <code>PullLeft</code> (<code>PullRight</code>), then the output gear is the result of calling <code>left</code> (<code>right</code>) on the input gear. Similarly, if the action is <code>Hold</code> then the output gear is the result of calling <code>hold</code> on the input gear. Finally, if the action is <code>Noop</code> then the input and output gear are the same:
+<p>Now, we can write the specification of <code>action</code>, which is just that if the action is <code>PullLeft</code> (<code>PullRight</code>), then the output gear is the result of calling <code>left</code> (<code>right</code>) on the input gear. Similarly, if the action is <code>Hold</code> then the output gear is the result of calling <code>hold</code> on the input gear. Finally, if the action is <code>Noop</code> then the input and output gear are the same:
 <!-- ```  -->
 <!-- (assert (forall ((a Action) (g Gears)) -->
 <!--                 (and (=> ((_ is PullLeft) a) (= (takeAction a g) (left g))) -->
@@ -163,7 +163,7 @@ using 1 action, then two then three, until Z3 gives me a solution.</p>
 (declare-const g4 Gears)
 (declare-const g5 Gears)
 (declare-const g6 Gears)</code></pre>
-<p>Now we can write down the transitions that make <code>g_i</code> the result of executing <code>act_i</code>on gear <code>g_i-1</code>:</p>
+<p>Now we can write down the transitions that make <code>g_i</code> the result of executing <code>act_i</code> on gear <code>g_i-1</code>:</p>
 <pre><code>(assert (action act1 g0 g1))
 (assert (action act2 g1 g2))
 (assert (action act3 g2 g3))
@@ -171,10 +171,10 @@ using 1 action, then two then three, until Z3 gives me a solution.</p>
 (assert (action act5 g4 g5))
 (assert (action act6 g5 g6))</code></pre>
 <p>Also, to obey the semantics of the game, we need the <code>Hold</code> action to only occur
-after another action has occured (If no lever has been pulled, we can’t hold it
-down). My initial thought was to enforce this using a big disjuntion on the six
+after another action has occurred (If no lever has been pulled, we can’t hold it
+down). My initial thought was to enforce this using a big disjunction on the six
 actions, but Frances pointed out that it suffices to just ensure that the first
-action isn’t <code>Hold</code>. Its a little tricky to justify in the presence of <code>Noop</code>,
+action isn’t <code>Hold</code>. It’s a little tricky to justify in the presence of <code>Noop</code>,
 because a <code>Hold</code> following a <code>Noop</code> is hard to realize. However, remembering
 that <code>Noop</code> is really the absence of an operation, rather than an operation that
 does nothing, i.e. that <code>PullLeft Noop Hold</code> is equivalent to <code>PullLeft Hold</code>.</p>
@@ -182,7 +182,7 @@ does nothing, i.e. that <code>PullLeft Noop Hold</code> is equivalent to <code>
 <pre><code>(assert (not (= act1 Hold))</code></pre>
 <p>So now we can compute the problem instance by just setting the start state to
 3-3-3, which was the start state in the game, and the final state to the
-solution, 2-2-1. Now you can see why its important to have a <code>Noop</code> operation.
+solution, 2-2-1. Now you can see why it’s important to have a <code>Noop</code> operation.
 It might be the case that there is a solution that takes only 3 operations! If
 we care about the minimal solution, then we need that facility.</p>
 <pre><code>(assert (= g0 (gears three three three)))
@@ -221,7 +221,7 @@ we care about the minimal solution, then we need that facility.</p>
 many moves do you need to get from any starting state to any ending state?</p>
 <h3 id="generalizing">Generalizing</h3>
 <p>Formally, I want to know what the smallest number <code>N</code> is such that, for any
-starting gear state <code>start</code> and ending gear state <code>end</code>, we can always find a
+starting gear state <code>start</code> and ending gear state <code>end</code>, we can always find an
 action sequence of length <code>N</code>.</p>
 <p>We’ll do this by slowly increasing the number <code>N</code> until we find a value that
 works. We formalize the problem by dualizing it for a given <code>N</code>. That is, we
@@ -229,7 +229,7 @@ will attempt to find a pair of gear states, <code>start</code> and <code>end</co
 no sequence of <code>N</code> <code>Action</code>s that transforms <code>start</code> into <code>end</code>. If this query
 is <code>sat</code>, it gives us a pair of start and end states that require more than <code>N</code>
 moves to solve. Whereas if it returns <code>unsat</code> it says that no more than <code>N</code>
-<code>Action</code>s.</p>
+<code>Action</code>s are needed.</p>
 <p>From the concrete Myst problem instance, we know that we need at least 5 actions,
 otherwise the pair (<code>start=3-3-3</code>, <code>end=2-2-1</code>) is an unsolvable problem. Let’s
 start with the hypothesis that 5 actions are sufficient.</p>
@@ -311,7 +311,7 @@ impossible in 5 operations, but (for better or for worse) I believe Z3.</p>
             <span>Damn fine cup of coffee</span>
             <span>Fellas, don't drink that coffee! You'd never guess, but there was a fish in the percolator!</span>
             <span>The hardest thing in this world is to live in it. Be brave. Live.</span>
-            <span>Don't speak latin in front of the books</span>
+            <span>Don't speak Latin in front of the books</span>
             <span>That'll put marzipan in your pie plate, bingo!</span>
             <span>We have done the impossible, and that makes us mighty</span>
             <span>How can we be sure, unless we question it?</span>
@@ -324,7 +324,7 @@ impossible in 5 operations, but (for better or for worse) I believe Z3.</p>
             <span>I was a coward, I went to war</span>
             <span>Life can only be understood backwards; but it must be lived forwards</span>
             <span>The whole world is a series of miracles, but we're so used to them, we call them ordinary things</span>
-            <span>The ability to observe without evaluating is the highest from of intelligence</span>
+            <span>The ability to observe without evaluating is the highest form of intelligence</span>
             <span>To love well is the task in all meaningful relationships, not just romantic bonds</span>
             <span>Honesty and openness is always the foundation of insightful dialogue</span>
             <span>Ultimately, cynicism is the great mask of the disappointed and betrayed heart</span>

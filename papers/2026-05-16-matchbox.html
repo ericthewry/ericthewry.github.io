@@ -60,13 +60,11 @@
   <p>Match-action tables form the core abstraction for programming network packet-processing systems, from
 fixed-function switches to eBPF-based software dataplanes. However, their concrete syntax and semantics vary
 widely across targets, reflecting differences in hardware generations, engineering practices, and vendor design
-choices. As a result, portability of these programs across different environments becomes a persistent chal-
-lenge. This paper presents MatchBox, a system for translating match-action programs across heterogeneous
+choices. As a result, portability of these programs across different environments becomes a persistent challenge. This paper presents MatchBox, a system for translating match-action programs across heterogeneous
 environments. At its core is the Match Algebra, a compositional formalism for expressing transformations
 on match-action tables in a concise and declarative manner. To ensure unambiguous semantics, MatchBox
 introduces a static type system based on guarded functional dependencies (GFDs) that guarantee that every
-well-typed Match Algebra expression denotes a mathematical function. Given such an expression, the Match-
-Box compiler automatically realizes it as a set of match-action tables for the target environment, efficiently
+well-typed Match Algebra expression denotes a mathematical function. Given such an expression, the MatchBox compiler automatically realizes it as a set of match-action tables for the target environment, efficiently
 producing compact match-action tables that are semantically faithful to the specification. To demonstrate the
 usefulness and practicality of MatchBox, we evaluate it on realistic portability challenges across the network
 stack and show that it enables concise, declarative specifications that can be effectively realized into compact
@@ -84,7 +82,7 @@ match-action tables.</p>
             <span>Damn fine cup of coffee</span>
             <span>Fellas, don't drink that coffee! You'd never guess, but there was a fish in the percolator!</span>
             <span>The hardest thing in this world is to live in it. Be brave. Live.</span>
-            <span>Don't speak latin in front of the books</span>
+            <span>Don't speak Latin in front of the books</span>
             <span>That'll put marzipan in your pie plate, bingo!</span>
             <span>We have done the impossible, and that makes us mighty</span>
             <span>How can we be sure, unless we question it?</span>
@@ -97,7 +95,7 @@ match-action tables.</p>
             <span>I was a coward, I went to war</span>
             <span>Life can only be understood backwards; but it must be lived forwards</span>
             <span>The whole world is a series of miracles, but we're so used to them, we call them ordinary things</span>
-            <span>The ability to observe without evaluating is the highest from of intelligence</span>
+            <span>The ability to observe without evaluating is the highest form of intelligence</span>
             <span>To love well is the task in all meaningful relationships, not just romantic bonds</span>
             <span>Honesty and openness is always the foundation of insightful dialogue</span>
             <span>Ultimately, cynicism is the great mask of the disappointed and betrayed heart</span>

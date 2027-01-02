@@ -56,7 +56,7 @@ routers to fail.</p>
 <p>To kick things off, you will need to install <em>Processing</em> and download
 the starter code.</p>
 <p>Please open Firefox. Chrome will not work. Visit this page:
-<a href="ericthewry.github.io/careerex.html">ericthewry.github.io/careerex.html</a>. Click
+<a href="https://ericthewry.github.io/careerex.html">ericthewry.github.io/careerex.html</a>. Click
 <a href="https://drive.google.com/file/d/1PqCkpgFG7JBEAvMdK0Ak4iCzwITRpwtu/view?usp=sharing">here</a>
 to download both the <em>Processing</em> and the lab code. Press as many
 download buttons as you need to start the download. Once the download
@@ -119,8 +119,8 @@ for short.</p>
 <p>In the simulation pane, you can turn a normal <code>Router</code> into an
 <code>EvilRouter</code> by double clicking it. To target another <code>Router</code>, click
 first on the <code>EvilRouter</code> and then the <code>Router</code> that you wish to attack.</p>
-<p>The <code>EvilRouter</code> has five commands that you can change. For now, you will only
-define the <code>EvilDoEveryStep</code> command, which is executed by <code>EvilRouters</code>
+<p>The <code>EvilRouter</code> has four commands that you can change. For now, you will only
+define the <code>evilDoEveryStep</code> command, which is executed by <code>EvilRouters</code>
 whenever the simulation moves forward a single step.</p>
 <pre><code>   void evilDoEveryStep(Router target) {
 
@@ -128,7 +128,7 @@ whenever the simulation moves forward a single step.</p>
 <p>The <code>target</code> is the <code>Router</code> that the current <code>EvilRouter</code> should attack.</p>
 <blockquote>
 <p><em>Exercise 2a.</em> Write code between the curly braces of the
-<code>EvilDoEveryStep</code> command to tell an <code>EvilRouter</code> how to attack a
+<code>evilDoEveryStep</code> command to tell an <code>EvilRouter</code> how to attack a
 <code>Router</code>. Then run the program, create an <code>EvilRouter</code>, select a <code>target</code>
 and make sure that the <code>target</code> fails.</p>
 </blockquote>
@@ -152,10 +152,7 @@ accepted. The current definition of <code>blockSender</code> is the following:</
 <pre><code>boolean blockSender(Router sender) {
   return false;
 }</code></pre>
-<p>This definition will never block packets (If you are not sure why, discuss with neighbor or call over an instructor for help).</p>
-<blockquote>
-<p><em>Exercise 3a. Fill in the BlockSender method so that your DoS Attacks from Task 2 are ineffective</em></p>
-</blockquote>
+<p>This definition will never block packets (If you are not sure why, discuss with a neighbor or call over an instructor for help).</p>
 <p>You will find the following methods useful in crafting your solution:</p>
 <pre><code>float portionOfQueueFrom(Router sender)</code></pre>
 <p>Writing the code <code>portionOfQueueFrom(sender)</code> will return a decimal
@@ -287,7 +284,7 @@ solutions and see if they work!</p>
             <span>Damn fine cup of coffee</span>
             <span>Fellas, don't drink that coffee! You'd never guess, but there was a fish in the percolator!</span>
             <span>The hardest thing in this world is to live in it. Be brave. Live.</span>
-            <span>Don't speak latin in front of the books</span>
+            <span>Don't speak Latin in front of the books</span>
             <span>That'll put marzipan in your pie plate, bingo!</span>
             <span>We have done the impossible, and that makes us mighty</span>
             <span>How can we be sure, unless we question it?</span>
@@ -300,7 +297,7 @@ solutions and see if they work!</p>
             <span>I was a coward, I went to war</span>
             <span>Life can only be understood backwards; but it must be lived forwards</span>
             <span>The whole world is a series of miracles, but we're so used to them, we call them ordinary things</span>
-            <span>The ability to observe without evaluating is the highest from of intelligence</span>
+            <span>The ability to observe without evaluating is the highest form of intelligence</span>
             <span>To love well is the task in all meaningful relationships, not just romantic bonds</span>
             <span>Honesty and openness is always the foundation of insightful dialogue</span>
             <span>Ultimately, cynicism is the great mask of the disappointed and betrayed heart</span>
